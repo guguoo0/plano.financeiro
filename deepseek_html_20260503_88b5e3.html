@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <meta name="description" content="Sistema completo de controle financeiro pessoal com metas, investimentos e análise de gastos">
+    <meta name="theme-color" content="#0D0F14">
+    <title>MinhasFinanças | Controle Financeiro</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="shortcut icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💰</text></svg>">
+</head>
+<body>
+    <div class="app">
+        <!-- Botão hambúrguer (mobile) -->
+        <button class="menu-toggle" id="menuToggle" aria-label="Menu">☰</button>
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon">💰</div>
+                    <div class="logo-text">
+                        Minhas<br>Finanças
+                    </div>
+                </div>
+                <button class="sidebar-close" id="sidebarClose" aria-label="Fechar">✕</button>
+            </div>
+
+            <nav class="nav">
+                <button class="nav-item active" data-page="dashboard">
+                    <span class="nav-icon">📊</span>
+                    <span>Dashboard</span>
+                </button>
+                <button class="nav-item" data-page="gastos">
+                    <span class="nav-icon">💸</span>
+                    <span>Gastos</span>
+                </button>
+                <button class="nav-item" data-page="analise">
+                    <span class="nav-icon">📈</span>
+                    <span>Análise</span>
+                </button>
+                <button class="nav-item" data-page="metas">
+                    <span class="nav-icon">🎯</span>
+                    <span>Metas</span>
+                </button>
+                <button class="nav-item" data-page="investimentos">
+                    <span class="nav-icon">📈</span>
+                    <span>Investimentos</span>
+                </button>
+                <button class="nav-item" data-page="reserva">
+                    <span class="nav-icon">🛡️</span>
+                    <span>Reserva</span>
+                </button>
+                <button class="nav-item" data-page="config">
+                    <span class="nav-icon">⚙️</span>
+                    <span>Ajustes</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="footer-info">
+                    <span>💰 Salário:</span>
+                    <strong id="sb-sal">R$0</strong>
+                </div>
+                <div class="footer-info">
+                    <span>📅 Mês:</span>
+                    <strong id="sb-mes"></strong>
+                </div>
+                <div class="footer-info highlight">
+                    <span>💸 Gastos:</span>
+                    <strong id="sb-gasto">R$0</strong>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Overlay para sidebar mobile -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- Conteúdo principal -->
+        <main class="main">
+            <div class="topbar">
+                <div class="topbar-left">
+                    <h1 id="page-title">Dashboard</h1>
+                    <p id="page-sub">Visão geral do seu planejamento financeiro</p>
+                </div>
+                <div class="topbar-actions">
+                    <button class="btn-icon" id="exportBtn" title="Exportar dados">📤</button>
+                    <button class="btn-icon" id="importBtn" title="Importar dados">📥</button>
+                    <div class="chip" id="top-chip">R$0 / mês</div>
+                </div>
+            </div>
+
+            <!-- Área de alertas -->
+            <div id="alertContainer" class="alert-container"></div>
+
+            <!-- ===== DASHBOARD ===== -->
+            <section class="section active" id="sec-dashboard">
+                <div class="cards" id="dashboardCards"></div>
+                <div class="budget-list">
+                    <h3>📊 Divisão do Orçamento</h3>
+                    <div id="budget-bars"></div>
+                </div>
+                <div class="panels">
+                    <div class="panel">
+                        <h3>💸 Últimos Gastos</h3>
+                        <div id="dash-gastos-lista" class="empty">Nenhum gasto registrado ainda.</div>
+                    </div>
+                    <div class="panel">
+                        <h3>🎯 Metas em Andamento</h3>
+                        <div id="dash-metas"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== GASTOS ===== -->
+            <section class="section" id="sec-gastos">
+                <div class="panel form-panel">
+                    <h3>➕ Novo Gasto</h3>
+                    <div class="form-grid">
+                        <input class="inp" type="date" id="g-data">
+                        <input class="inp" type="text" id="g-desc" placeholder="Descrição...">
+                        <select class="inp" id="g-cat">
+                            <option value="">Selecione a categoria...</option>
+                            <option value="Gastos Fixos">🏠 Gastos Fixos</option>
+                            <option value="Investimento">📈 Investimento</option>
+                            <option value="Reserva Emergência">🛡️ Reserva Emergência</option>
+                            <option value="Namorada">💕 Namorada</option>
+                            <option value="Gastos Pessoais">🪮 Gastos Pessoais</option>
+                            <option value="Buffer">📦 Buffer</option>
+                            <option value="Lazer">🎬 Lazer</option>
+                            <option value="Alimentação">🍔 Alimentação</option>
+                        </select>
+                        <input class="inp" type="number" id="g-val" placeholder="Valor (R$)" min="0" step="0.01">
+                        <input class="inp" type="text" id="g-obs" placeholder="Observação (opcional)">
+                        <button class="btn btn-primary" onclick="window.app.addGasto()">+ Adicionar Gasto</button>
+                    </div>
+                </div>
+                <div class="panel">
+                    <h3>📋 Histórico de Gastos</h3>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Valor</th><th></th></tr>
+                            </thead>
+                            <tbody id="gastos-tbody"></tbody>
+                        </table>
+                        <div id="gastos-empty" class="empty">Nenhum gasto registrado.</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== ANÁLISE ===== -->
+            <section class="section" id="sec-analise">
+                <div class="panels-2">
+                    <div class="panel">
+                        <h3>🍩 Distribuição dos Gastos</h3>
+                        <div class="chart-container">
+                            <canvas id="pieChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="panel">
+                        <h3>📊 Comparativo Mensal</h3>
+                        <div class="chart-container">
+                            <canvas id="compareChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel">
+                    <h3>🔍 Diagnóstico Financeiro</h3>
+                    <div id="diagnostico"></div>
+                </div>
+                <div class="panel">
+                    <h3>💡 Sugestões Inteligentes</h3>
+                    <div id="sugestoes"></div>
+                </div>
+            </section>
+
+            <!-- ===== METAS ===== -->
+            <section class="section" id="sec-metas">
+                <div class="panel">
+                    <h3>🎯 Minhas Metas Financeiras</h3>
+                    <div id="metas-list"></div>
+                    <div class="form-row" style="margin-top: 24px;">
+                        <input class="inp" type="text" id="meta-nome" placeholder="Nome da meta (ex: Notebook novo)">
+                        <input class="inp" type="number" id="meta-valor" placeholder="Valor alvo (R$)" step="0.01">
+                        <button class="btn btn-primary" onclick="window.app.addMeta()">+ Criar Meta</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== INVESTIMENTOS ===== -->
+            <section class="section" id="sec-investimentos">
+                <div class="panels-2">
+                    <div class="panel">
+                        <h3>📈 Carteira de Investimentos</h3>
+                        <div id="investimentos-list"></div>
+                        <div class="form-row" style="margin-top: 20px;">
+                            <select class="inp" id="inv-tipo">
+                                <option value="RF">Renda Fixa (CDB/Tesouro)</option>
+                                <option value="FII">Fundos Imobiliários (FIIs)</option>
+                                <option value="Acao">Ações</option>
+                            </select>
+                            <input class="inp" type="number" id="inv-valor" placeholder="Valor (R$)" step="0.01">
+                            <button class="btn btn-primary" onclick="window.app.addInvestimento()">+ Aportar</button>
+                        </div>
+                    </div>
+                    <div class="panel">
+                        <h3>📊 Projeção de Patrimônio</h3>
+                        <div id="projecao-investimentos"></div>
+                    </div>
+                </div>
+                <div class="panel">
+                    <h3>💡 Guia Rápido de Investimentos</h3>
+                    <div id="inv-dicas"></div>
+                </div>
+            </section>
+
+            <!-- ===== RESERVA ===== -->
+            <section class="section" id="sec-reserva">
+                <div class="panels-2">
+                    <div class="panel">
+                        <h3>🛡️ Reserva de Emergência</h3>
+                        <div class="reserva-meta">
+                            <div class="progress-label">
+                                <span>🎯 Meta 1 salário (R$700)</span>
+                                <span id="r-meta1-pct">0%</span>
+                            </div>
+                            <div class="progress-bar"><div class="progress-fill" id="r-bar1"></div></div>
+                        </div>
+                        <div class="reserva-meta">
+                            <div class="progress-label">
+                                <span>🎯 Meta 3 salários (R$2.100)</span>
+                                <span id="r-meta2-pct">0%</span>
+                            </div>
+                            <div class="progress-bar"><div class="progress-fill" id="r-bar2"></div></div>
+                        </div>
+                        <div class="reserva-saldo">
+                            <div class="saldo-label">SALDO ATUAL</div>
+                            <div class="saldo-valor" id="r-saldo">R$0,00</div>
+                        </div>
+                        <div class="form-row">
+                            <input class="inp" type="number" id="r-aportar" placeholder="Valor para aportar (R$)" step="0.01">
+                            <button class="btn btn-primary" onclick="window.app.aportarReserva()">Aportar</button>
+                        </div>
+                    </div>
+                    <div class="panel">
+                        <h3>📅 Projeção Mensal</h3>
+                        <div id="reserva-proj"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== CONFIGURAÇÕES ===== -->
+            <section class="section" id="sec-config">
+                <div class="panel">
+                    <h3>⚙️ Configurações do Orçamento</h3>
+                    <p class="config-desc">Ajuste os valores para personalizar seu planejamento mensal.</p>
+                    <div id="config-fields" class="config-grid"></div>
+                    <div class="config-actions">
+                        <button class="btn btn-primary" onclick="window.app.saveConfig()">💾 Salvar Alterações</button>
+                        <button class="btn btn-danger" onclick="window.app.resetData()">🔄 Resetar Tudo</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal de confirmação -->
+    <div class="modal" id="confirmModal">
+        <div class="modal-content">
+            <h3 id="modal-title">Confirmar ação</h3>
+            <p id="modal-message">Tem certeza que deseja continuar?</p>
+            <div class="modal-buttons">
+                <button class="btn btn-secondary" id="modalCancel">Cancelar</button>
+                <button class="btn btn-danger" id="modalConfirm">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
